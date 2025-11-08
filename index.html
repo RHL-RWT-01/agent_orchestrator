@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechSolutions Support Agent Tester</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f5f5;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 1px solid #ddd;
+      }
+
+      .header {
+        background: #333;
+        color: white;
+        padding: 30px;
+        text-align: center;
+        border-bottom: 3px solid #555;
+      }
+
+      .header h1 {
+        font-size: 2em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        opacity: 0.9;
+        font-size: 1.1em;
+      }
+
+      .main-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        padding: 30px;
+      }
+
+      .section {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+      }
+
+      .section h2 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 1.5em;
+        border-bottom: 2px solid #333;
+        padding-bottom: 10px;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #495057;
+      }
+
+      textarea,
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: border-color 0.3s;
+      }
+
+      textarea:focus,
+      input:focus {
+        outline: none;
+        border-color: #555;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .quick-queries {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .quick-query-btn {
+        background: #555;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: transform 0.2s, box-shadow 0.2s;
+        text-align: left;
+      }
+
+      .quick-query-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background: #333;
+      }
+
+      .quick-query-btn:active {
+        transform: translateY(0);
+      }
+
+      .btn {
+        background: #333;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        transition: transform 0.2s, box-shadow 0.2s;
+        width: 100%;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background: #555;
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .response-section {
+        grid-column: 1 / -1;
+      }
+
+      .response-box {
+        background: white;
+        border: 2px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        min-height: 200px;
+        margin-top: 15px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .loading.active {
+        display: block;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #333;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .metadata {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .metadata-item {
+        background: #e9ecef;
+        padding: 12px;
+        border-radius: 6px;
+      }
+
+      .metadata-label {
+        font-weight: 600;
+        color: #333;
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+      }
+
+      .metadata-value {
+        color: #495057;
+        font-size: 14px;
+      }
+
+      .error {
+        background: #ffe6e6;
+        border-color: #ff4444;
+        color: #cc0000;
+      }
+
+      .success {
+        background: #e6f7e6;
+        border-color: #44ff44;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        text-align: center;
+        border: 2px solid #e9ecef;
+      }
+
+      .stat-value {
+        font-size: 2em;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .stat-label {
+        font-size: 0.9em;
+        color: #6c757d;
+        margin-top: 5px;
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>TechSolutions Support Agent Tester</h1>
+        <p>Multi-Agent AI System for Customer Support</p>
+      </div>
+
+      <div class="main-content">
+        <div class="section">
+          <h2>Query Input</h2>
+          <div class="form-group">
+            <label for="query">Your Query:</label>
+            <textarea
+              id="query"
+              placeholder="Enter your customer support query here..."
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label for="sessionId">Session ID (optional):</label>
+            <input
+              type="text"
+              id="sessionId"
+              placeholder="e.g., test-001"
+              value=""
+            />
+          </div>
+          <button class="btn" onclick="sendQuery()" id="sendBtn">
+            Send Query
+          </button>
+        </div>
+
+        <div class="section">
+          <h2>Quick Test Queries</h2>
+          <div class="quick-queries">
+            <button
+              class="quick-query-btn"
+              onclick="setQuery('What are the features of Cloud Manager Pro?')"
+            >
+              Product Query
+            </button>
+            <button
+              class="quick-query-btn"
+              onclick="setQuery('I am getting error E1234 when connecting to the API. How do I fix this?')"
+            >
+              Technical Support
+            </button>
+            <button
+              class="quick-query-btn"
+              onclick="setQuery('What is the status of order ORD-1001?')"
+            >
+              Billing Query
+            </button>
+            <button
+              class="quick-query-btn"
+              onclick="setQuery('I need to add users to my account ACC-1111. How many slots do I have available?')"
+            >
+              Account Management
+            </button>
+            <button
+              class="quick-query-btn"
+              onclick="setQuery('What is the difference between Cloud Manager Pro and Enterprise? Also, can you check the status of order ORD-1002?')"
+            >
+              Multi-part Query
+            </button>
+          </div>
+        </div>
+
+        <div class="section response-section">
+          <h2>Response</h2>
+
+          <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: #333; font-weight: 600">
+              Processing your query...
+            </p>
+          </div>
+
+          <div id="responseContainer" style="display: none">
+            <div class="metadata">
+              <div class="metadata-item">
+                <div class="metadata-label">Agent</div>
+                <div class="metadata-value" id="agentType">-</div>
+              </div>
+              <div class="metadata-item">
+                <div class="metadata-label">Processing Time</div>
+                <div class="metadata-value" id="processingTime">-</div>
+              </div>
+              <div class="metadata-item">
+                <div class="metadata-label">Session ID</div>
+                <div class="metadata-value" id="sessionIdDisplay">-</div>
+              </div>
+              <div class="metadata-item">
+                <div class="metadata-label">Timestamp</div>
+                <div class="metadata-value" id="timestamp">-</div>
+              </div>
+            </div>
+            <div class="response-box" id="response"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE_URL = "http://localhost:8000";
+      let queryCount = 0;
+
+      function setQuery(queryText) {
+        document.getElementById("query").value = queryText;
+        if (!document.getElementById("sessionId").value) {
+          document.getElementById("sessionId").value = `test-${String(
+            queryCount++
+          ).padStart(3, "0")}`;
+        }
+      }
+
+      async function sendQuery() {
+        const query = document.getElementById("query").value.trim();
+        const sessionId = document.getElementById("sessionId").value.trim();
+
+        if (!query) {
+          alert("Please enter a query!");
+          return;
+        }
+
+        const sendBtn = document.getElementById("sendBtn");
+        const loading = document.getElementById("loading");
+        const responseContainer = document.getElementById("responseContainer");
+
+        // Show loading
+        sendBtn.disabled = true;
+        loading.classList.add("active");
+        responseContainer.style.display = "none";
+
+        try {
+          const payload = {
+            query: query,
+            conversation_id: sessionId || undefined,
+          };
+
+          const response = await fetch(`${API_BASE_URL}/api/query`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            displayResponse(data);
+          } else {
+            displayError(data);
+          }
+        } catch (error) {
+          displayError({
+            error: error.message,
+            detail:
+              "Failed to connect to the server. Make sure the server is running at http://localhost:8000",
+          });
+        } finally {
+          sendBtn.disabled = false;
+          loading.classList.remove("active");
+        }
+      }
+
+      function displayResponse(data) {
+        const responseContainer = document.getElementById("responseContainer");
+        const responseBox = document.getElementById("response");
+
+        responseBox.textContent = data.response;
+        responseBox.classList.remove("error");
+        responseBox.classList.add("success");
+
+        document.getElementById("agentType").textContent = data.agent || "-";
+        document.getElementById("processingTime").textContent =
+          data.processing_time ? `${data.processing_time}s` : "-";
+        document.getElementById("sessionIdDisplay").textContent =
+          data.conversation_id || "-";
+        document.getElementById("timestamp").textContent = data.timestamp
+          ? new Date(data.timestamp).toLocaleString()
+          : "-";
+
+        responseContainer.style.display = "block";
+      }
+
+      function displayError(error) {
+        const responseContainer = document.getElementById("responseContainer");
+        const responseBox = document.getElementById("response");
+
+        responseBox.textContent = `❌ Error: ${
+          error.error || error.detail || "Unknown error occurred"
+        }`;
+        responseBox.classList.add("error");
+        responseBox.classList.remove("success");
+
+        document.getElementById("agentType").textContent = "Error";
+        document.getElementById("processingTime").textContent = "-";
+        document.getElementById("sessionIdDisplay").textContent = "-";
+        document.getElementById("timestamp").textContent =
+          new Date().toLocaleString();
+
+        responseContainer.style.display = "block";
+      }
+
+      async function checkHealth() {
+        const healthStatus = document.getElementById("healthStatus");
+        healthStatus.textContent = "Checking...";
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/health`);
+          const data = await response.json();
+
+          let statusText = `Overall Status: ${data.status.toUpperCase()}\n\n`;
+          statusText += "Components:\n";
+          for (const [component, status] of Object.entries(data.components)) {
+            const emoji = status === "healthy" ? "✅" : "❌";
+            statusText += `${emoji} ${component}: ${status}\n`;
+          }
+          statusText += `\nTimestamp: ${new Date(
+            data.timestamp
+          ).toLocaleString()}`;
+
+          healthStatus.textContent = statusText;
+          healthStatus.classList.remove("error");
+          if (data.status === "healthy") {
+            healthStatus.classList.add("success");
+          }
+        } catch (error) {
+          healthStatus.textContent = `❌ Error: ${error.message}`;
+          healthStatus.classList.add("error");
+        }
+      }
+
+      async function getMetrics() {
+        const metricsDisplay = document.getElementById("metricsDisplay");
+        metricsDisplay.innerHTML =
+          '<div class="response-box">Loading metrics...</div>';
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/metrics`);
+          const data = await response.json();
+
+          let html = '<div class="stats-grid">';
+          html += `<div class="stat-card"><div class="stat-value">${data.total_queries}</div><div class="stat-label">Total Queries</div></div>`;
+          html += `<div class="stat-card"><div class="stat-value">${data.success_rate}%</div><div class="stat-label">Success Rate</div></div>`;
+          html += `<div class="stat-card"><div class="stat-value">${data.average_response_time}s</div><div class="stat-label">Avg Response Time</div></div>`;
+          html += `<div class="stat-card"><div class="stat-value">${data.uptime}</div><div class="stat-label">Uptime</div></div>`;
+          html += "</div>";
+
+          html += '<div class="response-box" style="margin-top: 15px;">';
+          html += "<strong>Queries by Agent:</strong>\n";
+          for (const [agent, count] of Object.entries(data.queries_by_agent)) {
+            html += `${agent}: ${count}\n`;
+          }
+          html += "</div>";
+
+          metricsDisplay.innerHTML = html;
+        } catch (error) {
+          metricsDisplay.innerHTML = `<div class="response-box error">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      // Allow Enter key to send query (Ctrl+Enter for multi-line)
+      document
+        .getElementById("query")
+        .addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && e.ctrlKey) {
+            sendQuery();
+          }
+        });
+
+      // Generate random session ID on page load
+      document.getElementById("sessionId").value = `test-${String(
+        Math.floor(Math.random() * 1000)
+      ).padStart(3, "0")}`;
+
+      // Check health on page load
+      window.addEventListener("load", function () {
+        checkHealth();
+      });
+    </script>
+  </body>
+</html>
+
